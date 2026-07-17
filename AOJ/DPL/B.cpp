@@ -83,7 +83,7 @@ namespace SistineFibel{
     #define ARR(type,name,size) array<type,size>name;in(name)
     #define vv(type,name,h,...) vector name(h,vector<type>(__VA_ARGS__))
     #define VV(type,name,h,w) vector name(h,vector<type>(w));in(name)
-    #define vvv(type,name,h,w,...) vector name(h,vector(w,vector<type>(__VA_ARGS__)))    
+    #define vvv(type,name,h,w,...) vector name(h,vector(w,vector<type>(__VA_ARGS__)))
 
     template<class T> ll sz(const T& a){ return size(a); }
     template<class T, class U> ll count(const T& a, const U& b){ return count(all(a), b); }
@@ -106,7 +106,7 @@ namespace SistineFibel{
     vector<ll> divisor(ull x){ vector<ll> ans; for(ull i = 1; i * i <= x; i++) if(x % i == 0) ans.push_back(i); rrep(i, ans.size() - (ans.back() * ans.back() == x)) ans.push_back(x / ans[i]); return ans; }
     template<class T> unordered_map<T, ll> press(vector<T> a){ uniq(a); unordered_map<T, ll> ans; rep(i, a.size()) ans[a[i]] = i; return ans; }
     template<class T> auto run_press(const T& a){ vector<pair<decay_t<decltype(a[0])>, ll>> ans; each(x, a){ if(ans.empty() || ans.back().first != x) ans.emplace_back(x, 1); else ans.back().second++; } return ans; }
-    
+
     template<class... Ts> void in(Ts&... t);
     [[maybe_unused]] void print(){}
     template<class T, class... Ts> void print(const T& t, const Ts&... ts);
@@ -147,9 +147,9 @@ namespace SistineFibel{
     #else
     #define debug(...) void(0)
     #endif
-    
+
     template<class T>
-    using v = vector<T>; 
+    using v = vector<T>;
     template<class T, std::size_t N>
     using a = array<T, N>;
     template <typename T>
@@ -212,9 +212,9 @@ namespace SistineFibel{
       return B;
     }
 
-    #ifndef DEBUG 
+    #ifndef DEBUG
       #define assert(x) (void(0))
-    #endif 
+    #endif
 
 } //NAMESPCACE SistineFibel
 using namespace SistineFibel;
@@ -255,7 +255,7 @@ void Mainsol() {
 	rep(i, N) in(v[i], w[i]);
 	rep(i, N) {
 		rrep(j, w[i], W + 1) {
-			chmax(f[j], f[j - w[i]] + v[i]); 
+			chmax(f[j], f[j - w[i]] + v[i]);
 		}
 		dbg(f);
 	}

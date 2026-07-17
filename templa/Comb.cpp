@@ -1,7 +1,3 @@
-#include "bits/stdc++.h"
-using namespace std;
-#define ll long long
-#define rep(i, a, b) for(ll i = a; i < b; i ++)
 
 const ll mod = 998244353;
 struct mm {
