@@ -1,4 +1,6 @@
 #include <bits/stdc++.h>
+#include <functional>
+#include <unordered_map>
 using namespace std;
 // #include "atcoder/all"
 namespace atcoder{}
@@ -94,7 +96,7 @@ namespace SistineFibel{
     template<class T, class U> bool chmax(T& a, const U& b){ return a < b ? a = b, 1 : 0; }
     vector<ll> iota(ll n, ll begin = 0){ vector<ll> a(n); iota(a.begin(), a.end(), begin); return a; }
     vector<pll> factor(ull x){ vector<pll> ans; for(ull i = 2; i * i <= x; i++) if(x % i == 0){ ans.push_back({i, 1}); while((x /= i) % i == 0) ans.back().second++; } if(x != 1) ans.push_back({x, 1}); return ans; }
-    vector<ll> divisor(ull x){ vector<ll> ans; for(ull i = 1; i * i <= x; i++) if(x % i == 0) ans.push_back(i); rrep(i, ans.size() - (ans.back() * ans.back() == x)) ans.push_back(x / ans[i]); return ans; }
+    // vector<ll> divisor(ull x){ vector<ll> ans; for(ull i = 1; i * i <= x; i++) if(x % i == 0) ans.push_back(i); rrep(i, ans.size() - (ans.back() * ans.back() == x)) ans.push_back(x / ans[i]); return ans; }
     template<class T> unordered_map<T, ll> press(vector<T> a){ uniq(a); unordered_map<T, ll> ans; rep(i, a.size()) ans[a[i]] = i; return ans; }
     template<class T> auto run_press(const T& a){ vector<pair<decay_t<decltype(a[0])>, ll>> ans; each(x, a){ if(ans.empty() || ans.back().first != x) ans.emplace_back(x, 1); else ans.back().second++; } return ans; }
     
@@ -217,8 +219,244 @@ using namespace SistineFibel;
 #define el '\n'
 
 
+typedef pii C;  // Number 1-13 , Color = 0/1/2/3 C/D/H/S
+
+bool colorc(C a, C b) {return a.snd < b.snd;}
+map<a<int, 6>, v<I>> settocards;
+
+int cmpa(a<int, 6> c, a<int, 6> d) { 
+  rep(i, 6) if(c[i] != d[i]) {
+    if(c[i] > d[i]) return 1;
+    else return -1;
+  }
+  return 0;
+} // bigger = 1, equal = 0, smaller = -1
+
+void donothing(){
+// a<int, 6> check(C c, v<C> w) {
+//   w.pb(c);
+//   bool isflush = 0, isstraight = 0;
+//   sor(w, colorc);
+//   if(w[0].snd == w[4].snd) isflush = 1;
+//   v<I> b;
+//   each(x, w) b.pb(x.fst);
+//   sor(b, greater<int>());
+//   { // straight
+//     set<int> st;
+//     each(x, b) st.is(x);
+//     bool iss = 1;
+//     if(sz(st) == 5) {
+//       if(b[4] == 1) {
+//         if(b[0] == 5) {
+//           rep(i, 3) if(b[i] - b[i + 1] != 1) {iss = 0; break;}
+//           if((b[3] != 2)) {iss = 0;}
+//         } elif (b[0] == 13) {
+//           rep(i, 3) if(b[i] - b[i + 1] != 1) {iss = 0; break;}
+//           if((b[3] != 10)) {iss = 0;}
+//         }
+//       } else {
+//         rep(i, 4) if(b[i] - b[i + 1] != 1) {iss = 0; break;}
+//       }
+//       if(iss) isstraight = 1;
+//     }
+//   }
+//   if(isflush && isstraight) {
+//     if(b[4] == 1) return {9, 5, 0, 0, 0, 0};
+//     else return {9, b[0], 0, 0, 0, 0};
+//   }
+//   map<int, int> cnt;
+//   each(x, b) cnt[x] ++;
+//   bool isfour = 0;
+//   each(x, y, cnt) if(y == 4) {
+//     isfour = 1;
+//   }
+//   if(isfour) {
+//     int aa, bb;
+//     each(x, y, cnt) {if(y == 4) aa = x; else bb = x;}
+//     if(aa == 1) aa = 14; if(bb == 1) bb = 14;
+//     return {8, aa, bb, 0, 0, 0};
+//   }
+//   bool th = 0, tw = 0;
+//   {
+//     each(_, y, cnt) {
+//       if(y == 3) th = 1;
+//       if(y == 2) tw = 1;
+//     }
+//     if(th && tw) {
+//       int aa, bb;
+//       each(x, y, cnt) {if(y == 3) aa = x; elif(y == 2) bb = x;}
+//       if(aa == 1) aa = 14; if(bb == 1) bb = 14;
+//       return {7, aa, bb, 0, 0, 0};
+//     }
+//     if(isflush) {
+//       if(b[4] == 1) return {6, 14, b[0], b[1], b[2], b[3]};
+//       else return {6, b[0], b[1], b[2], b[3], b[4]};
+//     }
+//     if(isstraight) {
+//       if(b[4] == 1) return {5, 5, 0, 0, 0, 0};
+//       else return {5, b[0], 0, 0, 0, 0};
+//     }
+//   }
+//   v<I> d;
+//   each(x, b) {
+//     if(x == 1) d.pb(14);
+//     else d.pb(x);
+//   }
+//   sor(d, greater<int>());
+//   map<int, int> nt;
+//   each(x, d) nt[x] ++;
+//   if(th) {
+//     int aa, bb = 0, cc;
+//     each(x, y, nt) {
+//       if(y == 3) aa = x;
+//       elif(bb == 0) bb = x;
+//       else cc = x;
+//       if(cc > bb) swap(bb, cc);
+//     }
+//     return {4, aa, bb, cc, 0, 0}; 
+//   }
+//   int tww = 0;
+//   each(_, y, nt) if(y == 2) tww ++;
+//   if(tww == 2) {
+//     int aa = 0, bb, cc;
+//     each(x, y, nt) {
+//       if(y == 2 && aa == 0) aa = x;
+//       elif(y == 2) bb = x;
+//       else cc = x;
+//     }
+//     if(bb > aa) swap(aa, bb);
+//     return {3, aa, bb, cc, 0, 0};
+//   }
+//   if(tw == 1) {
+//     int aa;
+//     v<int> anss;
+//     each(x, y, nt) {
+//       if(y == 2) aa = x;
+//       else anss.pb(x);
+//     }
+//     sor(anss, greater<int>());
+//     // assert(sz(anss) != 3);
+//     return {2, aa, anss[0], anss[1], anss[2], 0};
+//   }
+//   //high
+//   a<int, 6> anss; anss[0] = 1;
+//   rep(i, 1, 6) anss[i] = d[i - 1];
+//   return anss;
+// }
+}
+
+a<int, 6> check(C c, v<C> w) {
+  w.pb(c);
+  v<int> r;
+  each(x, w) {
+    if(x.fst == 1) r.pb(14);
+    else r.pb(x.fst);
+  }
+  sor(r, greater<>());
+  bool isflush = 1;
+  rep(i, 1, 5) if(w[i].snd != w[0].snd) isflush = 0;
+
+  bool isstraight = 0;
+  int straighthigh = 0;
+
+  bool diff1 = 1;
+  rep(i, 4) if(r[i] - r[i + 1] != 1) diff1 = 0;
+  if(diff1) {
+    isstraight = 1;
+    straighthigh = r[0];
+  } elif(r[0] == 14 && r[1] == 5 && r[2] == 4 && r[3] == 3 && r[4] == 2) {
+    isstraight = 1;
+    straighthigh = 5;
+  }
+  int cnt[15]{0}; each(x, r) cnt[x] ++;
+  v<pii> t;
+  rep(i, 2, 15) if(cnt[i] > 0) t.pb({cnt[i], i});
+  sor(t, greater<pii>());
+
+  dbg(t);
+
+  if(isflush && isstraight) 
+    return {9, straighthigh, 0, 0, 0, 0};
+  if(t[0].fst == 4) 
+    return {8, t[0].snd, t[1].snd, 0, 0, 0};
+  if(t[0].fst == 3 && t[1].fst == 2)
+    return {7, t[0].snd, t[1].snd, 0, 0, 0};
+  if(isflush) return {6, r[0], r[1], r[2], r[3], r[4]};
+  if(isstraight) return {5, straighthigh, 0, 0, 0, 0};
+  if(t[0].fst == 3) 
+    return {4, t[0].snd, t[1].snd, t[2].snd, 0, 0};
+  if(t[0].fst == 2 && t[1].fst == 2)
+    return {3, t[0].snd, t[1].snd, t[2].snd, 0, 0};
+  if(t[0].fst == 2) 
+    return {2, t[0].snd, t[1].snd, t[2].snd, t[3].snd, 0};
+  return {1, r[0], r[1], r[2], r[3], r[4]};
+}
+
+v<C> stoC(v<string> s) {
+  v<C> ans;
+  each(x, s) {
+    int n, c;
+    if(x[0] >= '2' && x[0] <= '9') n = x[0] - '0';
+    else {
+      if(x[0] == 'T') n = 10;
+      if(x[0] == 'J') n = 11;
+      if(x[0] == 'Q') n = 12;
+      if(x[0] == 'K') n = 13;
+      if(x[0] == 'A') n = 1;
+    }
+    if(x[1] == 'C') c = 0;
+    if(x[1] == 'D') c = 1;
+    if(x[1] == 'H') c = 2;
+    if(x[1] == 'S') c = 3;
+    ans.pb({n, c});
+  }
+  return ans;
+}
+
 auto Mainsol = [](){
-  
+  VEC(string, wo, 4);
+  VEC(string, fa, 4);
+  auto w = stoC(wo), f = stoC(fa);
+  set<C> vis;
+  each(x, w) vis.is(x);
+  each(x, f) vis.is(x);
+  dbg(w); dbg(f);
+
+  v<C> deck;
+  rep(i, 1, 14) rep(j, 4) {
+    if(!vis.count({i, j})) deck.pb({i, j});
+  }
+
+  v<a<int, 6>> wocards(sz(deck));
+  rep(i, sz(deck)) wocards[i] = check(deck[i], w); 
+
+  bool mywin = 1, fawin = 0;
+  rep(i, sz(deck)) {
+    C fapai = deck[i];
+    auto facards = check(fapai, f);
+    a<int, 6> maxwocards = {0, 0, 0, 0, 0, 0};
+    rep(j, sz(deck)) {
+      if(i == j) continue;
+      if(cmpa(wocards[j], maxwocards) == 1) {
+        maxwocards = wocards[j];
+      }
+    }
+
+    int res = cmpa(maxwocards, facards);
+    if(res == -1) {
+      mywin = 0;
+      fawin = 1;
+    } elif(res == 0) {
+      mywin = 0;
+    }
+  }
+
+  if(mywin) out("WoYaoYanPai");
+  elif(fawin) out("GeiWoCaPiXie");
+  else out("PaiMeiYouWenTi");
+
+
+
 };
 
 string MAIN = []() {

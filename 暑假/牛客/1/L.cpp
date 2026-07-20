@@ -1,4 +1,5 @@
 #include <bits/stdc++.h>
+#include <unordered_map>
 using namespace std;
 // #include "atcoder/all"
 namespace atcoder{}
@@ -94,7 +95,7 @@ namespace SistineFibel{
     template<class T, class U> bool chmax(T& a, const U& b){ return a < b ? a = b, 1 : 0; }
     vector<ll> iota(ll n, ll begin = 0){ vector<ll> a(n); iota(a.begin(), a.end(), begin); return a; }
     vector<pll> factor(ull x){ vector<pll> ans; for(ull i = 2; i * i <= x; i++) if(x % i == 0){ ans.push_back({i, 1}); while((x /= i) % i == 0) ans.back().second++; } if(x != 1) ans.push_back({x, 1}); return ans; }
-    vector<ll> divisor(ull x){ vector<ll> ans; for(ull i = 1; i * i <= x; i++) if(x % i == 0) ans.push_back(i); rrep(i, ans.size() - (ans.back() * ans.back() == x)) ans.push_back(x / ans[i]); return ans; }
+    // vector<ll> divisor(ull x){ vector<ll> ans; for(ull i = 1; i * i <= x; i++) if(x % i == 0) ans.push_back(i); rrep(i, ans.size() - (ans.back() * ans.back() == x)) ans.push_back(x / ans[i]); return ans; }
     template<class T> unordered_map<T, ll> press(vector<T> a){ uniq(a); unordered_map<T, ll> ans; rep(i, a.size()) ans[a[i]] = i; return ans; }
     template<class T> auto run_press(const T& a){ vector<pair<decay_t<decltype(a[0])>, ll>> ans; each(x, a){ if(ans.empty() || ans.back().first != x) ans.emplace_back(x, 1); else ans.back().second++; } return ans; }
     
@@ -216,19 +217,157 @@ using namespace SistineFibel;
 #define as(...) assert(__VA_ARGS__)
 #define el '\n'
 
+const ll mod = 998244353;
+struct mm {
+   ll x;
+   mm(ll x_ = 0) : x(x_ % mod) {
+      if(x < 0) x += mod;
+   }
+   friend mm operator+(mm a, mm b) { return a.x + b.x; }
+   friend mm operator-(mm a, mm b) { return a.x - b.x; }
+   friend mm operator*(mm a, mm b) { return a.x * b.x; }
+   friend mm operator/(mm a, mm b) { return a * b.inv(); }
+   friend mm& operator+=(mm& a, mm b) { return a = a.x + b.x; }
+   friend mm& operator-=(mm& a, mm b) { return a = a.x - b.x; }
+   friend mm& operator*=(mm& a, mm b) { return a = a.x * b.x; }
+   friend mm& operator/=(mm& a, mm b) { return a = a * b.inv(); }
+   mm inv() const { return pow(mod - 2); }
+   mm pow(ll b) const {
+      mm a = *this, c = 1;
+      while(b) {
+         if(b & 1) c *= a;
+         a *= a;
+         b >>= 1;
+      }
+      return c;
+   }
+};
+
+
+struct SAM { // 0 - based
+  v<I> pa, len, siz, isend, pos;
+  v<array<int, 26>> ch;
+  I idx = 0, pre = 0;
+  SAM(string s) {
+    ch.resize(2 * sz(s) + 10);
+    pa.resize(2 * sz(s)  + 10);
+    len.resize(2 * sz(s)  + 10);
+    siz.resize(2 * sz(s)  + 10);
+    pos.resize(sz(s) + 1);
+    len[0] = 0, pa[0] = -1, idx = 0, pre = 0;
+    rep(i, 0, sz(s)) ins(s[i] - 'a'), pos[i + 1] = pre;
+  }
+
+  void ins(int c) {
+    I p = pre, np = ++ idx;
+    pre = np; siz[np] = 1;
+    len[np] = len[p] + 1;
+    while(p != -1 && ch[p][c] == 0) ch[p][c] = np, p = pa[p];
+
+    if(p == -1) pa[np] = 0;
+    else {
+      I q = ch[p][c];
+      if(len[q] == len[p] + 1) pa[np] = q;
+      else {
+        I nq = ++ idx;
+        len[nq] = len[p] + 1;
+        ch[nq] = ch[q];
+        pa[nq] = pa[q];
+        pa[q] = pa[np] = nq;
+        while(p != -1 && ch[p][c] == q) ch[p][c] = nq, p = pa[p];
+      }
+    }
+  }
+
+  v<v<I>> getpa() {
+    v<v<I>> tree(SAM::idx + 1);
+    rep(i, 1, SAM::idx + 1) tree[pa[i]].push_back(i);
+    return tree;
+  } 
+};
+
+struct Query {
+  int id, len;
+};
+
+v<set<I>> st;
 
 auto Mainsol = [](){
-  INT(N, Q); STR(S);
+  INT(N, Q);
+  STR(S);
   VEC(ll, A, N);
+  v<ll> pre(N + 1, 0), pmin(N + 2, LINF), smax(N + 2, - LINF);
+  v<mm> pp(N + 2, 0); 
+  rep(i, N) pre[i + 1] = pre[i] + A[i];
+  rep(i, N + 1) pmin[i + 1] = min<ll>(pmin[i], pre[i]);
+  rrep(i, N + 1) smax[i] = max<ll>(smax[i + 1], pre[i]);
+  rep(i, N + 1) pp[i + 1] = pp[i] + pre[i];  
 
-  rep(Q) {
-  	STR(t);
-  		
+  dbg(pre);
+  dbg(pmin);
+  dbg(smax);
 
+  SAM sam(S);
+  st.resize(sam.idx + 10);
+  rep(i, 1, N + 1) st[sam.pos[i]].is(i);
 
-
-  	
+  v<v<Query>> q(sam.idx + 10);
+  rep(i, Q) {
+    STR(t);
+    int u = 0; bool ok = 1;
+    each(c, t) {
+      if(sam.ch[u][c - 'a'] == 0) {ok = 0; break;}
+      u = sam.ch[u][c - 'a'];
+    }
+    if(ok) q[u].pb({(int)i, (int)sz(t)});
   }
+
+  v<v<I>> pa = sam.getpa();
+  v<ll> ansm(Q, 0), anss(Q, 0);
+
+  auto dfs = [&](auto&&dfs, int u) -> void {
+    each(v, pa[u]) {
+      dfs(dfs, v);
+      if(sz(st[u]) < sz(st[v])) swap(st[u], st[v]);
+      each(c, st[v]) st[u].is(c);
+      st[v].clear();
+    }
+    unordered_map<int, pll> vis;
+    each(qu, q[u]) {
+      int len = qu.len, id = qu.id;
+      dbg(len, id);
+      if(vis.count(len)) {
+        ansm[id] = vis[len].fst;
+        anss[id] = vis[len].snd; 
+        continue;
+      }
+
+      ll maxx = -LINF, prev = 0;
+      mm sum = 0;
+
+      each(p, st[u]) {
+        ll nowmax = smax[p] - pmin[p - len + 1];
+        chmax(maxx, nowmax);
+        int i1 = max(0, p - len + 1), i2 = max<int>(0, prev - len + 1);
+        mm lcnt = i1 - i2;
+        mm rcnt = N + 1 - p;
+        dbg(lcnt.x, rcnt.x);
+
+        mm rsum = pp[N + 1] - pp[p];
+        mm lsum = pp[i1] - pp[i2];
+        sum += lcnt * rsum - rcnt * lsum;
+        prev = p;
+      }
+
+      vis[len] = {maxx, sum.x};
+      ansm[id] = maxx; 
+      anss[id] = sum.x;
+    }
+  };
+
+  dfs(dfs, 0);
+  rep(i, Q) out(ansm[i], anss[i]);
+
 };
 
 string MAIN = []() {
