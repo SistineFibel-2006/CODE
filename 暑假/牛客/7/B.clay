@@ -1,0 +1,41 @@
+//no-unlocked
+
+#define MD 998244353
+int a[5010];
+
+void solve() {
+	int @n, @m; rd(a(m));
+	rep(i, m) if(a[i] >= 2 * n) wt(0), return;
+	vector<bool> vis(2 * n, 0); 
+	rep(i, m) vis[a[i]] = 1;
+
+	vector<Mint> f(n + 1, 0); f[0] = 1;
+
+	rep(i, 1, 2 * n) {
+		vector<Mint> nf(n + 1, 0);
+		rep(j, n + 1) {
+			if(f[j] == 0) continue;
+			if(vis[i]) {
+				if(j < n) nf[j + 1] = nf[j + 1] + f[j];
+			} else {
+				nf[j] = nf[j] + f[j]; //选
+				if(j < n) nf[j + 1] = nf[j + 1] + f[j];
+			}
+		}
+
+		for(int k = 0; k < max(max(0, i - n), (i + 1) / 2) && k < n + 1; k ++)
+			nf[k] = 0;
+
+		// wt(nf);
+
+		f = move(nf);
+
+	}
+	wt(f[n]);
+
+}
+
+{
+	int @t;
+	rep(t) solve();
+}

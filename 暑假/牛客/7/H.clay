@@ -1,0 +1,19 @@
+//no-unlocked
+
+#define MD 998244353
+{
+	int @t;
+	rep(t) {
+		ll @n, @x;
+		Mint sum = 0;
+		ll maxx = 0;
+		VLL a(n, 0); rd(a(n));
+		if(x == 1) wt(0), continue;
+		rep(i, n) maxx >?= a[i], sum += a[i] % MD;
+		if(maxx < x - 1) wt(sum), continue;
+		ll ans = 0;
+		if(x == 2) wt(0), continue;
+		rep(i, n) (ans += a[i] % (x - 1)) %= (x - 1);
+		wt(ans % MD);
+	}
+}

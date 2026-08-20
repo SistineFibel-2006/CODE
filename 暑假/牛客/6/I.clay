@@ -1,0 +1,83 @@
+//no-unlocked
+#define MD 998244353
+
+ll n, x;
+
+struct Node {
+  int v[4];
+};
+
+Node f[62][2][2];
+int vis[62][2][2];
+
+Node dfs(int now, int t, int c) {
+  if(now == -1) {
+    Node res;
+    if(c == 0) {
+      res.v[0] = 1;
+      res.v[1] = 0;
+      res.v[2] = 0;
+      res.v[3] = 0;
+    }else {
+      res.v[0] = 0;
+      res.v[1] = 0;
+      res.v[2] = 0;
+      res.v[3] = 0;
+    }
+    return res;
+  }
+  
+  if(vis[now][t][c]) return f[now][t][c];
+  vis[now][t][c] = 1;
+  
+  Node res = {{0, 0, 0, 0}};
+  
+  int limit = t ? ((n >> now) & 1) : 1;
+  int xbit = (x >> now) & 1;
+  
+  rep(d, limit + 1) {
+    rep(nc, 2) {
+      int s = d + xbit + nc;
+      int q = s >> 1;
+      int r = s & 1;
+
+      if (q != c) continue;
+      
+      int nt = t && (d == limit);
+      Node nxt = dfs(now - 1, nt, nc);
+      if (nxt.v[0] == 0) continue;
+
+      res.v[0] += nxt.v[0];
+      res.v[0] %= MD;
+
+      res.v[1] += nxt.v[1] + d * nxt.v[0];
+      res.v[1] %= MD;
+      
+      res.v[2] += nxt.v[2] + r * nxt.v[0];
+      res.v[2] %= MD;
+
+      res.v[3] += nxt.v[3];
+      res.v[3] %= MD;
+      res.v[3] += d * nxt.v[2];
+      res.v[3] %= MD;
+      res.v[3] += r * nxt.v[1];
+      res.v[3] %= MD;
+      res.v[3] += (d & r) * nxt.v[0];
+      res.v[3] %= MD;
+    }
+  }
+  
+  f[now][t][c] = res;
+  return res;
+}
+
+{
+  int @T;
+  rep(T) {
+    rd(n, x);
+    memset(vis, 0, sizeof(vis));
+    
+    Node ans = dfs(61, 1, 0);
+    wt(ans.v[3]);
+  }
+}

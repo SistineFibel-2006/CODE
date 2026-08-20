@@ -1,0 +1,9 @@
+//no-unlocked
+{
+	ll a[2];
+	rd(a(2));
+	sort(a, a + 2);
+	ll c = a[1] - a[0];
+	if((a[1] + a[0]) / c * c != a[1] + a[0]) wt(-1);
+	else wt(c);
+}

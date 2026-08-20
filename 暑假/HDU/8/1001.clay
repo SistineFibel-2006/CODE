@@ -1,0 +1,13 @@
+//no-unlocked
+
+
+void solve() {
+	
+
+
+}
+
+
+{
+	int @t; rep(t) solve();
+}

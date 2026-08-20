@@ -1,0 +1,10 @@
+//no-unlocked
+
+{
+	int @a, @b, @c;
+	int m = max(a, b, c) + 1;
+	string x = string(m, '3');
+	string y = "3" + string(m - 2, '0') + "4"; 
+	string y1 = "3" + string(m - 1, '0');
+	wt(x, y, x, y1);
+}
