@@ -1,0 +1,25 @@
+//no-unlocked
+
+int N, K;
+VI now;
+void dfs(int po, ll rem) {
+	if(rem == 0) {
+		rep(i, po, N + 1) now[i - 1] = 0;
+		wt(now);
+		return;
+	}
+
+	if(po > N) return;
+	if((rem / po) * N < rem) return;
+
+	rep(i, rem / po + 1) {
+		now[po - 1] = i;
+		dfs(po + 1, rem - i * po);
+	}
+}
+
+{
+	rd(N, K);
+	now.resize(N);
+	dfs(1, K);
+}

@@ -1,0 +1,29 @@
+//no-unlocked
+//interactive
+
+
+template <typename F>
+ll binary_search(F check, ll ok, ll ng, bool check_ok = true) {
+  if (check_ok) assert(check(ok));
+  while (llabs(ok - ng) > 1) {
+    auto x = (ng + ok) / 2;
+    (check(x) ? ok : ng) = x;
+  }
+  return ok;
+}
+
+ll a, b;
+
+bool check(int x) {
+	if((b + x) % (a + x) == 0) return 1;
+	else return 0;
+}
+
+{
+	int @t;
+	rep(t) {
+		rd(a, b);
+		ll ans = binary_search(check, 0, ll_inf / 2);
+		wt(ans);
+	}
+}

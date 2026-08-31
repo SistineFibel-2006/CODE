@@ -1,0 +1,20 @@
+//no-unlocked
+int @N; ll @K;
+VLL A(N); rd(A(N));
+unordered_map<ll, int> f;
+f[0] = 0;
+
+ll now = 0, nowf = 0;
+
+rep(i, N) {
+	(now += A[i]) %= K;
+	int nxtf = nowf;
+	if(f.find(now) != f.end())
+		nxtf >?= f[now] + 1;
+	nowf = nxtf;
+	if(f.find(now) == f.end())
+		f[now] = nowf;
+	else f[now] >?= nowf;
+}
+
+wt(nowf);

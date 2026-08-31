@@ -1,0 +1,30 @@
+//no-unlocked
+
+const ll M1 = 2013265921, M2 = 2281701377;
+{
+	int @n, @T;
+	fenwick<ll> t1, t2;
+	t1.malloc(n + 1); t1.init(n + 1); t2.malloc(n + 1); t2.init(n + 1);
+	ll a[n];
+	rep(i, n) {
+		ll @x; a[i] = x;
+		t1.add(i, powmod(a[i], M1 - 2, M1)); t2.add(i, powmod(a[i], M2 - 2, M2));
+	}
+
+	rep(T) {
+		int @op;
+		if(op == 0) {
+			int @l, @r; l --, r --;
+			ll r1 = t1.get(r), r2 = t2.get(r);
+			ll l1 = t1.get(l - 1), l2 = t2.get(l - 1);
+			wt((r1 - l1 + M1) % M1 == (r2 - l2 + M2) % M2 ? "yes" : "no");
+		} else {
+			int @p; ll @x; p --;
+			t1.add(p, -powmod(a[p], M1 - 2, M1));
+			t2.add(p, -powmod(a[p], M2 - 2, M2));
+			a[p] = x;
+			t1.add(p, powmod(a[p], M1 - 2, M1));
+			t2.add(p, powmod(a[p], M2 - 2, M2));
+		}
+	}
+}

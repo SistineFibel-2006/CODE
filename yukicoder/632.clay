@@ -1,0 +1,14 @@
+//no-unlocked
+{
+	char @a[3];
+	int po = -1;
+	rep(i, 3) if(a[i] == '?') po = i;
+	bool f = 0, f1 = 0;
+	a[po] = '1';
+	if((a[0] > a[1] && a[2] > a[1]) || (a[0] < a[1] && a[2] < a[1])) f = 1;
+	a[po] = '4';
+	if((a[0] > a[1] && a[2] > a[1]) || (a[0] < a[1] && a[2] < a[1])) f1 = 1;
+	if(f1 && f) wt(14);
+	else if(f1) wt(4);
+	else wt(1);
+}

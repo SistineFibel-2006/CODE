@@ -20,3 +20,19 @@ struct BIT {
       return sum(r) - sum(l);
    }
 };
+
+
+struct RangeBIT {
+   BIT b1, b2;
+   RangeBIT(int n = 0) : b1(n), b2(n) {}
+   void add(int l, int r, ull x) {
+      b1.add(l, x), b1.add(r + 1, 0 - x);
+      b2.add(l, x * (l - 1)), b2.add(r + 1, - x * (r));
+   }
+   ull pre(int x) {
+      return b1.que(x) * x - b2.que(x);
+   }
+   ull que(int l, int r){ 
+      return pre(r) - pre(l - 1);
+   }
+};
