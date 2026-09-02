@@ -1,6 +1,19 @@
 using ll = long long;
 
-
+// How to use?!
+struct segtree : LazySegmentTree<ll, ll> { // T, U
+    using LazySegmentTree::LazySegmentTree;
+    ll f(const ll&a, const ll&b) { // T = ll, U = ll 结合函数
+        return min(a, b);
+    }
+  void m(ll len, ll& x, const ll& v) { // len, T, U 懒标记push
+    return x = v, void();
+  }
+  void c(ll& x, const ll& v) { // U U，懒标记合并
+    return x = v, void();
+  }
+};
+//
 template<class T, class U>
 struct LazySegmentTree{
     virtual T f(const T&, const T&) = 0;
