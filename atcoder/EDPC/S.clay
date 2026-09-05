@@ -1,0 +1,4 @@
+//no-unlocked
+//interactive
+
+string @K; int @D;
