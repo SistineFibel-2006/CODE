@@ -15,7 +15,6 @@ using vii = vector<vi<T>>;
 
 template<class T>
 using viii = vector<vii<T>>;
-
 //NAMIDAIRO自作フローライブラリ
 struct FF {
     struct edge {

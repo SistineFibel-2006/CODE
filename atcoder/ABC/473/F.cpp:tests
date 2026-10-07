@@ -1,0 +1,8 @@
+[
+	{
+		"test": "10\nAABBAABABB\n6\n2 1 10\n1 5 B\n2 1 10\n2 6 8\n1 3 A\n2 1 10\n"
+	},
+	{
+		"test": "10\nAABBAABABB\n1\n2 3 3\n"
+	}
+]
