@@ -90,20 +90,40 @@ let combine2 (strs : string list) (sep : string) : string = match strs with
 | h :: t ->  List.fold_left (fun x y -> x^sep^y) h t
 
 (* association list keys *)
-let keys (xs : ('a * 'b) list) : 'a list = begin
+(* let keys (xs : ('a * 'b) list) : 'a list = begin
   let rec al acc (xs : ('a * 'b) list) = match xs with
   | [] -> [] 
   | h :: t -> al (acc@fst h) t
   in let xx = al [] xs in
   failwith "TODO"
   List.sort Stdlib.compare xx
-end
+end *)
 
 
 (* Exercise: valid matrix *)
 type mat = int list list
-let rec is_valid_matrix (mat : mat) : bool = begin
+let rec is_valid_matrix (mat : mat) : bool = match mat with
+| [] -> false
+| h :: t -> let l = List.length h in
+  l > 0 && List.for_all (fun x -> l = List.length x) t
 
-  match mat with
-  | [] -> false
-end
+
+let add_row_vectors xs ys : int list = 
+  List.map2 (fun a b -> a + b) xs ys
+
+let addrow_vectors = List.map2 (+)
+
+let matrix_add =
+  List.map2 add_row_vectors
+
+let transpose ls =
+  let rec transpose' acc = function
+    | [] | [] :: _ -> List.rev acc
+    | ls -> transpose' (List.map List.hd ls :: acc) (List.map List.tl ls)
+  in transpose' [] ls
+
+let dot = List.fold_left2 (fun acc x y -> acc + x * y) 0
+
+let multiply_matrices m1 m2 =
+  List.map (fun row -> List.map (dot row) (transpose m2)) m1
+

@@ -1,0 +1,28 @@
+//no-unlocked
+//interactive 
+
+#define sz(X) ((long long)(size(X)))
+void solve() {
+	char S[5d5 + 10];
+	rd(S);
+	ll @K;
+	ll N = strlen(S);
+	int v[5d5 + 10] = {0};
+	ll x = 0, ans = 0;
+	rep(i, N - 2) if(S[i] == S[i + 2]) v[i] ++;
+	rep(i, N - 2) {
+		x += v[i];
+		if(v[i]) ans += x;
+		if(i - K + 3 >= 0) x -= v[i - K + 3];
+ 	}
+	wt(ans);
+
+
+}
+
+{
+	int @T;
+	rep(T) {
+		solve();
+	}	
+}

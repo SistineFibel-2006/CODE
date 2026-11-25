@@ -1,0 +1,11 @@
+[
+	{
+		"test": "15\nCCBACBCBCCABCCC\n"
+	},
+	{
+		"test": "50\nCBCCBCACBCBCACBCBCCBCBCBACBCCBCACBCBCACBCBCCBCBCBA\n"
+	},
+	{
+		"test": "1\nC\n"
+	}
+]

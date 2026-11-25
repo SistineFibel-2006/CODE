@@ -1,0 +1,26 @@
+//no-unlocked
+//interactive 
+
+void solve() {
+	ll @N;
+	int A[2d5 + 10];
+	rd(A(N));
+	if(A[0] > A[N - 1]) wt(-1), return;
+	bool ok = 1;
+	rep(i, N) if(A[i] < A[0]) ok = 0, break;
+	if(!ok) wt(-1), return;
+ 	ll ans = 0;
+	rrep(i, 1, N - 1) {
+		if(A[i] <= A[i + 1]) continue;
+		ans += max(A[i] - A[i + 1], 0ll);
+		A[i] -= max(A[i] - A[i + 1], 0ll);
+	}
+	wt(ans);
+}
+
+{
+	int @T;
+	rep(T) {
+		solve();
+	}	
+}

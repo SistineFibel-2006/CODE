@@ -1,0 +1,47 @@
+//no-unlocked
+//interactive
+
+#define sz(x) ((int)(x).size())
+const ll mod = 998244353;
+struct mm {
+   ll x;
+   mm(ll x_ = 0) : x(x_ % mod) {
+      if(x < 0) x += mod;
+   }
+   friend mm operator+(mm a, mm b) { return a.x + b.x; }
+   friend mm operator-(mm a, mm b) { return a.x - b.x; }
+   friend mm operator*(mm a, mm b) { return a.x * b.x; }
+   friend mm operator/(mm a, mm b) { return a * b.inv(); }
+   friend mm& operator+=(mm& a, mm b) { return a = a.x + b.x; }
+   friend mm& operator-=(mm& a, mm b) { return a = a.x - b.x; }
+   friend mm& operator*=(mm& a, mm b) { return a = a.x * b.x; }
+   friend mm& operator/=(mm& a, mm b) { return a = a * b.inv(); }
+   mm inv() const { return pow(mod - 2); }
+   mm pow(ll b) const {
+      mm a = *this, c = 1;
+      while(b) {
+         if(b & 1) c *= a;
+         a *= a;
+         b >>= 1;
+      }
+      return c;
+   }
+};
+
+int A[20];
+int main() {
+	ll N, K; rd(N, K);
+	rd(A(N));
+	ll U = 1LL << N;
+	set<mm> st;
+	rep(bit, U) {
+		if(__builtin_popcount(bit) >= K) {
+			mm mul = 1, sum = 0;
+			rep(i, N) {
+				if(bit >> i & 1) sum += A[i], mul *= A[i];
+			}
+			st.insert(sum), st.insert(mul);
+		}
+	}
+	wt(sz(st));
+}

@@ -5,7 +5,21 @@ using INT = long long;
 namespace XK {
 
   void solve() {
-  	
+  	ll N, M; double P; rd(N, M, P);
+  	if(N == 1 && M == 1) {
+  		wt(P);
+  	} else if(N == 1 || M == 1) {
+  		if(N > M) swap(N, M);
+  		double ans = 0.0f;
+  		ans += 2 * P * P + (M - 2) * P * P * P;
+  		wt(ans);
+  	} else {
+  		double ans = 0.0f;
+  		ans += 4 * P * P * P;
+  		ans += (2 * (N - 2) + 2 * (M - 2)) * P * P * P * P;
+  		ans += (N - 2) * (M - 2) * P * P * P * P * P;
+  		wt(ans);
+  	}
   }
 };
 

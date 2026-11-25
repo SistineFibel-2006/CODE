@@ -1,0 +1,7 @@
+//no-unlocked
+//interactive
+
+{
+	ll @A, @B, @C;
+	if(llabs(B - A) > C) wt("No"); else wt("Yes");
+}

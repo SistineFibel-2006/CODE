@@ -1,6 +1,11 @@
 using ll = long long;
 
 // How to use?!
+/*
+f = operation
+m = mapping
+c = composition
+*/
 struct segtree : LazySegmentTree<ll, ll> { // T, U
     using LazySegmentTree::LazySegmentTree;
     ll f(const ll&a, const ll&b) { // T = ll, U = ll 结合函数
