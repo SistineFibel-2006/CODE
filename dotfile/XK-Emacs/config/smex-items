@@ -1,0 +1,16 @@
+
+;; ----- smex-history -----
+(
+ load-file
+ ag
+ cd
+ 5x5
+ arp
+ dbx
+ dig
+)
+
+;; ----- smex-data -----
+(
+ (load-file . 2)
+)

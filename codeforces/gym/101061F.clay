@@ -1,0 +1,29 @@
+//no-unlocked
+int A[101];
+void solve() {
+	int @N;
+	rd(A(N));
+	ll sum = 0;
+	rep(i, N) sum += A[i];
+	ll f[N + 1][sum * 2 + 1];
+	rep(i, N + 1) rep(j, sum * 2 + 1) f[i][j] = ll_inf;
+	f[0][sum] = 0;
+	rep(i, N) {
+		rep(j, sum * 2 + 1) {
+			if(j + A[i] > -1 && j + A[i] < sum * 2 + 1)
+				f[i + 1][j + A[i]] <?= max(f[i][j], abs(j + A[i] - sum));
+			if(j - A[i] > -1 && j - A[i] < sum * 2 + 1)
+				f[i + 1][j - A[i]] <?= max(f[i][j], abs(j - A[i] - sum));
+		}
+	}
+	ll ans = ll_inf;
+	for(auto x : f[N]) {
+		ans <?= x;
+	}
+	wt(ans);
+}
+
+{
+	int @T;
+	while(T --) solve();
+}

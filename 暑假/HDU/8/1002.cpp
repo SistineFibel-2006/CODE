@@ -242,15 +242,15 @@ struct BIT {
 struct RangeBIT {
 	BIT b1, b2;
 	RangeBIT(int n = 0) : b1(n), b2(n) {}
-	void add(int l, int r, ull x) {
-		b1.add(l, x), b1.add(r + 1, 0 - x);
-		b2.add(l, x * (l - 1)), b2.add(r + 1, - x * (r));
+	void add(int l, int r, ull x) { // A[l, r) += x
+		b1.add(l, x), b1.add(r, 0 - x);
+		b2.add(l, x * l), b2.add(r, - x * r);
 	}
-	ull pre(int x) {
+	ull pre(int x) { // sum A[0, r)
 		return b1.que(x) * x - b2.que(x);
 	}
-	ull que(int l, int r){ 
-		return pre(r) - pre(l - 1);
+	ull que(int l, int r){  // A[l, r)
+		return pre(r) - pre(l);
 	}
 };
 
@@ -261,14 +261,14 @@ auto Mainsol = [](){
   
   rep(i, N) in(A[i], B[i]), preA[i + 1] = A[i] + preA[i], preB[i + 1] = B[i] + preB[i];
 
-  BIT P(N + 2), Q(N + 2);
+  RangeBIT P(N + 2), Q(N + 2);
 
   rep(day, 1, M + 1) {
   	INT(op);
   	if(op == 1) {
   		INT(l, r); LL(x);
-  		P.add(l, x), P.add(r + 1, -x);
-  		Q.add(l, -day * x), Q.add(r + 1, day * x);
+  		P.add(l, r + 1, x);
+  		Q.add(l, r + 1, -day * x);
   	} else {
   		INT(l, r);
   		ull ans = preA[r] - preA[l - 1] + day * (preB[r] - preB[l - 1]);

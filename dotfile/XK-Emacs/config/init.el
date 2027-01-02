@@ -29,7 +29,7 @@
 ;;; Appearance
 (defun rc/get-default-font ()
   (cond
-   ((eq system-type 'windows-nt) "Consolas-13")
+   ((eq system-type 'windows-nt) "Iosevka-20")
    ((eq system-type 'gnu/linux) "Iosevka-20")
    ((eq system-type 'darwin)
     (cond ((find-font (font-spec :family "Iosevka")) "Iosevka-20")
