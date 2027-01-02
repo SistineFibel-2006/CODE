@@ -68,8 +68,8 @@
  '(font-lock-number-face ((t (:foreground "#AE81FF"))))
  '(font-lock-warning-face ((t (:foreground "#F92672" :weight bold))))
  '(minibuffer-prompt ((t (:foreground "#66D9EF" :weight bold))))
- '(line-number ((t (:foreground "#75715E" :background "#272822"))))
- '(line-number-current-line ((t (:foreground "#F8F8F2" :background "#272822"))))
+ '(line-number ((t (:inherit default :foreground "#75715E" :background "#272822"))))
+ '(line-number-current-line ((t (:inherit default :foreground "#F8F8F2" :background "#272822"))))
  '(mode-line ((t (:background "#3E3D32" :foreground "#F8F8F2" :box nil))))
  '(mode-line-inactive ((t (:background "#20211C" :foreground "#909080" :box nil))))
  '(isearch ((t (:background "#E6DB74" :foreground "#272822"))))
@@ -85,8 +85,7 @@
 ;; (rc/require-theme 'zenburn)
 ;; (load-theme 'adwaita t)
 
-(eval-after-load 'zenburn
-  (set-face-attribute 'line-number nil :inherit 'default))
+
 
 ;;; ido
 (rc/require 'smex 'ido-completing-read+)
