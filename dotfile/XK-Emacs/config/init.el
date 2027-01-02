@@ -98,6 +98,7 @@
 
 (global-set-key (kbd "M-x") 'smex)
 (global-set-key (kbd "C-c C-c M-x") 'execute-extended-command)
+(global-set-key (kbd "C-c b") #'ido-switch-buffer)
 
 ;;; c-mode
 (setq-default c-basic-offset 4
@@ -213,6 +214,10 @@
 (global-set-key (kbd "C-c C-<")     'mc/mark-all-like-this)
 (global-set-key (kbd "C-\"")        'mc/skip-to-next-like-this)
 (global-set-key (kbd "C-:")         'mc/skip-to-previous-like-this)
+(global-set-key (kbd "C-c m d")     'mc/mark-all-dwim)
+(global-set-key (kbd "C-c m n")     'mc/insert-numbers)
+(global-unset-key (kbd "C-S-<down-mouse-1>"))
+(global-set-key (kbd "C-S-<mouse-1>") 'mc/toggle-cursor-on-click)
 
 ;;; dired
 (require 'dired-x)
@@ -498,3 +503,4 @@ compilation-error-regexp-alist-alist
 
 
 (define-key dirvish-mode-map (kbd "n") (function xk-dirvish-new-file))
+(require 'xk-cph)
