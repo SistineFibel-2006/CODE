@@ -120,7 +120,7 @@
     (file-name-as-directory
      (expand-file-name (or dir
                            (and xk-cph--source-file (file-name-directory xk-cph--source-file))
-                           (let ((code "~/Desktop/CODE/"))
+                           (let ((code xk-code-root))
                              (if (file-directory-p code) code default-directory)))))))
 
 (defun xk-cph--suggest-stem (name url)

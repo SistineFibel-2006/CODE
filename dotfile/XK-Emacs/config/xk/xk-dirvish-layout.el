@@ -2,7 +2,7 @@
 (require 'xk-dirvish)
 (require 'dirvish)
 
-(add-hook 'dirvish-setup-hook #'xk-dirvish-display)
+
 
 (defun xk-dirvish-here ()
   "Open the current directory and ensure the preview pane is visible."
@@ -14,7 +14,8 @@
         (unless (dv-curr-layout session)
           (dirvish-layout-toggle))
         (unless (window-live-p (dv-preview-window session))
-          (dirvish-winbuf-change-h (selected-window)))
+          (when (fboundp 'dirvish-winbuf-change-h)
+            (dirvish-winbuf-change-h (selected-window))))
         (xk-dirvish-display)))))
 
 (global-set-key (kbd "C-c d") #'xk-dirvish-here)

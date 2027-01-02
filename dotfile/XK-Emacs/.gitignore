@@ -1,0 +1,13 @@
+
+# XK runtime
+*.elc
+*.eln
+*.bak-*
+*~
+.DS_Store
+/config/smex-items
+/config/auto-save-list/
+/config/eln-cache/
+/config/xk-*-build/
+/config/transient/
+/config/ido.last

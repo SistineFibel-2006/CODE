@@ -1,7 +1,9 @@
 (global-set-key (kbd "C-x a") 'org-agenda)
 (global-set-key (kbd "C-c C-x j") #'org-clock-jump-to-current-clock)
 
-(setq org-agenda-files (list "~/Documents/Agenda/"))
+(defvar xk-agenda-directory
+  (expand-file-name "Documents/Agenda/" (or (getenv "USERPROFILE") (expand-file-name "~"))))
+(setq org-agenda-files (list xk-agenda-directory))
 
 (setq org-export-backends '(md))
 
@@ -60,8 +62,8 @@
 ;;; org-capture
 
 (setq org-capture-templates
-      '(("p" "Capture task" entry (file "~/Documents/Agenda/Tasks.org")
+      `(("p" "Capture task" entry (file ,(expand-file-name "Tasks.org" xk-agenda-directory))
          "* TODO %?\n  SCHEDULED: %t\n")
-        ("K" "Cliplink capture task" entry (file "~/Documents/Agenda/Tasks.org")
+        ("K" "Cliplink capture task" entry (file ,(expand-file-name "Tasks.org" xk-agenda-directory))
          "* TODO %(org-cliplink-capture) \n  SCHEDULED: %t\n" :empty-lines 1)))
 (define-key global-map "\C-cc" 'org-capture)
