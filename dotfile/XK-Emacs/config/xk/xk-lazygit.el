@@ -13,16 +13,6 @@
     (file-name-as-directory (file-truename root))))
 
 (defun xk-lazygit ()
-  "Open Lazygit using the native Windows console or Emacs term."
-  (interactive)
-  (if (eq system-type 'windows-nt)
-      (let ((default-directory (xk-lazygit-root)))
-        (if-let ((exe (executable-find "lazygit")))
-            (w32-shell-execute "open" exe (concat "-p " (shell-quote-argument (directory-file-name default-directory))))
-          (magit-status default-directory)))
-    (xk-lazygit-term)))
-
-(defun xk-lazygit-term ()
   "Open or resume Lazygit for this Git worktree."
   (interactive)
   (let* ((program (or (executable-find "lazygit")

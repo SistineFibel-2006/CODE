@@ -4,28 +4,28 @@
 (require 'tuareg)
 
 (defconst xk-ocaml-opam
-  (executable-find "opam"))
+  (or (executable-find "opam") "/opt/homebrew/bin/opam"))
 
 (add-to-list 'eglot-server-programs
              `(((tuareg-mode :language-id "ocaml"))
-               . ,(if xk-ocaml-opam (list xk-ocaml-opam "exec" "--" "ocamllsp") '("ocamllsp"))))
+               . (,xk-ocaml-opam "exec" "--" "ocamllsp")))
 
 (defun xk-ocaml-setup ()
   "Enable OCaml diagnostics, completion and interactive evaluation."
   (unless (file-remote-p default-directory)
-    (company-mode 1)
-    (when (or xk-ocaml-opam (executable-find "ocamllsp")) (eglot-ensure))
-    (when xk-ocaml-opam
-      (unless (featurep 'utop)
+    (unless (featurep 'utop)
+      (let ((default-directory (expand-file-name "~/")))
         (with-temp-buffer
-          (when (zerop (call-process xk-ocaml-opam nil t nil "var" "share"))
-            (load (expand-file-name "emacs/site-lisp/utop.el"
-                                    (string-trim (buffer-string))) t t))))
-      (when (featurep 'utop)
-        (setq-local utop-command (combine-and-quote-strings
-                                  (list xk-ocaml-opam "exec" "--" "utop" "-emacs")))
-        (setq-local utop-edit-command nil)
-        (utop-minor-mode 1)))))
+          (unless (zerop (call-process xk-ocaml-opam nil t nil "var" "share"))
+            (user-error "无法定位 opam switch 的 share 目录"))
+          (load (expand-file-name "emacs/site-lisp/utop.el"
+                                  (string-trim (buffer-string))) nil t))))
+    (setq-local utop-command (combine-and-quote-strings
+                              (list xk-ocaml-opam "exec" "--" "utop" "-emacs")))
+    (setq-local utop-edit-command nil)
+    (utop-minor-mode 1)
+    (company-mode 1)
+    (eglot-ensure)))
 
 (add-hook 'tuareg-mode-hook #'xk-ocaml-setup 90)
 (add-to-list 'auto-mode-alist '("\\.mli?\\'" . tuareg-mode))

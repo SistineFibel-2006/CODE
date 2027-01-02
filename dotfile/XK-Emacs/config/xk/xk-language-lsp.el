@@ -90,7 +90,7 @@
   (interactive)
   (unless (derived-mode-p 'xk-typst-mode) (user-error "请在 .typ 文件中使用"))
   (unless buffer-file-name (user-error "请先保存 Typst 文件"))
-  (unless (executable-find "tinymist") (user-error "请安装 tinymist 并加入 PATH"))
+  (unless (executable-find "tinymist") (user-error "请先执行 brew install tinymist"))
   (unless (eglot-managed-p)
     (let ((eglot-sync-connect 10)) (call-interactively #'eglot)))
   (unless (eglot-managed-p) (user-error "Tinymist 尚未连接，请稍后重试"))

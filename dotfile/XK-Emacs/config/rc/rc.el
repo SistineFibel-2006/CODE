@@ -12,7 +12,8 @@
 
 (defun rc/require-one-package (package)
   (when (not (package-installed-p package))
-    (display-warning 'xk (format "缺少插件 %s，请运行 M-x package-install" package))))
+    (rc/package-refresh-contents-once)
+    (package-install package)))
 
 (defun rc/require (&rest packages)
   (dolist (package packages)
@@ -29,4 +30,5 @@
 (rc/require 'dash)
 (require 'dash)
 
-
+(rc/require 'dash-functional)
+(require 'dash-functional)

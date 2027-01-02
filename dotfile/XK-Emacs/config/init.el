@@ -1,17 +1,9 @@
-;;; init.el --- XK portable setup
-(defconst xk-home (file-name-directory (file-truename load-file-name)))
-(setq custom-file (if (bound-and-true-p xk-mac-installed)
-                      (expand-file-name "~/.emacs.custom.el")
-                    (expand-file-name "custom.el" xk-home)))
-(require 'package)
-(unless (bound-and-true-p package--initialized)
-  (setq package-user-dir (expand-file-name "elpa" xk-home)))
+(setq custom-file "~/.emacs.custom.el")
 (package-initialize)
-(dolist (dir '("local" "xk"))
-  (add-to-list 'load-path (expand-file-name dir xk-home)))
-(load (expand-file-name "platform.el" xk-home) nil t)
 
-(when (eq system-type 'darwin) (setq ns-pop-up-frames nil))
+(add-to-list 'load-path "~/.emacs.local/")
+
+(setq ns-pop-up-frames nil)
 
 ;; Command = Control（C），物理 Control 和左 Option = Meta（M）。
 (when (eq system-type 'darwin)
@@ -20,16 +12,16 @@
         ns-alternate-modifier 'meta
         ns-right-alternate-modifier 'none))
 
-(load (expand-file-name "rc/rc.el" xk-home))
+(load "~/.emacs.rc/rc.el")
 
-(load (expand-file-name "rc/misc-rc.el" xk-home))
-(load (expand-file-name "rc/org-mode-rc.el" xk-home))
-(load (expand-file-name "rc/autocommit-rc.el" xk-home))
+(load "~/.emacs.rc/misc-rc.el")
+(load "~/.emacs.rc/org-mode-rc.el")
+(load "~/.emacs.rc/autocommit-rc.el")
 
 ;;; Appearance
 (defun rc/get-default-font ()
   (cond
-   ((eq system-type 'windows-nt) "Iosevka-20")
+   ((eq system-type 'windows-nt) "Consolas-13")
    ((eq system-type 'gnu/linux) "Iosevka-20")
    ((eq system-type 'darwin)
     (cond ((find-font (font-spec :family "Iosevka")) "Iosevka-20")
@@ -39,9 +31,9 @@
 
 (add-to-list 'default-frame-alist `(font . ,(rc/get-default-font)))
 
-(when (fboundp 'tool-bar-mode) (tool-bar-mode -1))
+(tool-bar-mode 0)
 (menu-bar-mode 0)
-(when (fboundp 'scroll-bar-mode) (scroll-bar-mode -1))
+(scroll-bar-mode 0)
 (column-number-mode 1)
 (show-paren-mode 1)
 
@@ -129,7 +121,7 @@
           '(lambda ()
              (local-set-key (kbd "C-c C-j")
                             (quote eval-print-last-sexp))))
-(add-to-list 'auto-mode-alist '("/Cask\\'" . emacs-lisp-mode))
+(add-to-list 'auto-mode-alist '("Cask" . emacs-lisp-mode))
 
 ;;; uxntal-mode
 
@@ -225,24 +217,26 @@
       (concat dired-omit-files "\\|^\\..+$"))
 (setq-default dired-dwim-target t)
 (setq dired-listing-switches "-alh")
-(when (eq system-type 'windows-nt)
-  (require 'ls-lisp)
-  (setq ls-lisp-use-insert-directory-program nil))
 (setq dired-mouse-drag-files t)
 
-(global-set-key (kbd "C-c h t") #'project-find-file)
-(global-set-key (kbd "C-c h g g") #'project-find-regexp)
-(global-set-key (kbd "C-c h g l") #'vc-dir)
-(global-set-key (kbd "C-c h f") #'find-name-dired)
-(global-set-key (kbd "C-c h a") #'org-agenda)
-(global-set-key (kbd "C-c h r") #'helm-recentf)
+;;; helm
+;;(rc/require 'helm 'helm-git-grep 'helm-ls-git)
+
+(setq helm-ff-transformer-show-only-basename nil)
+
+(global-set-key (kbd "C-c h t") 'helm-cmd-t)
+(global-set-key (kbd "C-c h g g") 'helm-git-grep)
+(global-set-key (kbd "C-c h g l") 'helm-ls-git-ls)
+(global-set-key (kbd "C-c h f") 'helm-find)
+(global-set-key (kbd "C-c h a") 'helm-org-agenda-files-headings)
+(global-set-key (kbd "C-c h r") 'helm-recentf)
 
 ;;; yasnippet
 (rc/require 'yasnippet)
 
 (require 'yasnippet)
 
-(setq yas-triggers-in-field nil)
+(setq yas/triggers-in-field nil)
 (setq yas-snippet-dirs
       (when (file-directory-p "~/.emacs.snippets/")
         '("~/.emacs.snippets/")))
@@ -263,7 +257,7 @@
 
 ;;; tramp
 ;;; http://stackoverflow.com/questions/13794433/how-to-disable-autosave-for-tramp-buffers-in-emacs
-(setq tramp-auto-save-directory temporary-file-directory)
+(setq tramp-auto-save-directory "/tmp")
 
 ;;; powershell
 (rc/require 'powershell)
@@ -283,6 +277,11 @@
 
 (global-company-mode 1)
 
+(add-hook 'tuareg-mode-hook
+          (lambda ()
+            (interactive)
+            (company-mode 0)))
+
 ;;; Typescript
 (rc/require 'typescript-mode)
 (add-to-list 'auto-mode-alist '("\\.mts\\'" . typescript-mode))
@@ -295,7 +294,7 @@
   (tide-setup)
   (flycheck-mode 1))
 
-
+(add-hook 'typescript-mode-hook 'rc/turn-on-tide-and-flycheck)
 
 ;;; Proof general
 (rc/require 'proof-general)
@@ -354,7 +353,7 @@
  'sml-mode
  )
 
-
+(load "~/.emacs.shadow/shadow-rc.el" t)
 
 (defun astyle-buffer (&optional justify)
   (interactive)
@@ -451,11 +450,11 @@ compilation-error-regexp-alist-alist
 ;; .h 默认按 C；C++ 头文件可使用 M-x xk-cpp-mode。
 
 ;;; 算法竞赛 .cpp 默认模式
-
+(add-to-list 'load-path (expand-file-name "xk/" user-emacs-directory))
 (require 'xk-contest-cpp-mode)
 
 ;;; 中文快捷键速查面板：C-c ?
-
+(add-to-list 'load-path (expand-file-name "xk/" user-emacs-directory))
 (require 'xk-cheatsheet)
 
 ;;; Haskell / Java / TypeScript / Go / Lua / Typst
@@ -468,7 +467,7 @@ compilation-error-regexp-alist-alist
 (setq-default cursor-type 'box)
 (add-to-list 'default-frame-alist '(cursor-type . box))
 (add-to-list 'default-frame-alist '(cursor-color . "#D7A0B9"))
-(when (display-graphic-p) (set-cursor-color "#D7A0B9"))
+(set-cursor-color "#D7A0B9")
 (set-frame-parameter nil 'cursor-type 'box)
 (require 'xk-ocaml)
 
@@ -483,7 +482,7 @@ compilation-error-regexp-alist-alist
 (require 'xk-ocaml-colors)
 (require 'xk-ocaml-format)
 
-(require 'xk-rust)
+(dolist (hook '(rust-mode-hook rust-ts-mode-hook)) (add-hook hook #'eglot-ensure))
 
 (require 'xk-dirvish)
 (require 'xk-lazygit)
@@ -493,14 +492,13 @@ compilation-error-regexp-alist-alist
 (defun xk-dirvish-new-file ()
   (interactive)
   (let ((name (read-string "新文件名：")))
-    (when (or (string-empty-p name) (member name '("." "..")) (file-name-absolute-p name)
-              (string-search "/" name)
-              (and (eq system-type 'windows-nt) (string-match-p "[\\\\:]" name)))
+    (when (or (string-empty-p name) (string-match-p "/" name))
       (user-error "请输入文件名"))
     (dired-create-empty-file
      (expand-file-name name (dired-current-directory)))))
 
-
+(define-key dirvish-mode-map (kbd "z") (function xk-dirvish-new-file))
 
 (define-key dirvish-mode-map (kbd "n") (function xk-dirvish-new-file))
+(require 'xk-rust)
 (require 'xk-cph)

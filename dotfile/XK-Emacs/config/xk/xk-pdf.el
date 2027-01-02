@@ -1,6 +1,6 @@
 ;;; xk-pdf.el --- PDF 阅读与速查 -*- lexical-binding: t; -*-
 (require 'doc-view)
-(setq doc-view-ghostscript-program (or (xk-tool "gs" "gswin64c" "gswin32c") "gs")
+(setq doc-view-ghostscript-program "/opt/homebrew/bin/gs"
       doc-view-resolution 160
       doc-view-continuous t)
 (add-to-list 'auto-mode-alist '("\\.[pP][dD][fF]\\'" . doc-view-mode))

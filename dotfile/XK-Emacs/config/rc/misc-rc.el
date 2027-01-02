@@ -12,8 +12,9 @@
               visible-bell (equal system-type 'windows-nt))
 
 (defun rc/colorize-compilation-buffer ()
-  (let ((inhibit-read-only t))
-    (ansi-color-apply-on-region compilation-filter-start (point))))
+  (read-only-mode 'toggle)
+  (ansi-color-apply-on-region compilation-filter-start (point))
+  (read-only-mode 'toggle))
 (add-hook 'compilation-filter-hook 'rc/colorize-compilation-buffer)
 
 (defun rc/buffer-file-name ()
@@ -28,7 +29,7 @@
   (cond
    ((string= anchor "") nil)
    ((file-exists-p (concat (file-name-as-directory path) anchor)) path)
-   ((equal path (rc/parent-directory path)) nil)
+   ((string-equal path "/") nil)
    (t (rc/root-anchor (rc/parent-directory path) anchor))))
 
 (defun rc/clipboard-org-mode-file-link (anchor)

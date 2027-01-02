@@ -18,11 +18,10 @@
           (with-temp-buffer
             (let ((output (current-buffer)))
               (with-current-buffer source
-                (let ((status (apply #'call-process-region
-                               (point-min) (point-max) (or xk-ocaml-opam (executable-find "ocamlformat") (user-error "请安装 ocamlformat")) nil
-                               (list output errors) nil
-                               (append (when xk-ocaml-opam '("exec" "--" "ocamlformat"))
-                                       (list "--enable-outside-detected-project" "--name" name "-")))))
+                (let ((status (call-process-region
+                               (point-min) (point-max) xk-ocaml-opam nil
+                               (list output errors) nil "exec" "--" "ocamlformat"
+                               "--enable-outside-detected-project" "--name" name "-")))
                   (unless (equal status 0)
                     (user-error "ocamlformat：%s"
                                 (with-temp-buffer
@@ -38,7 +37,7 @@
     (error (display-warning 'ocamlformat (error-message-string err) :warning))))
 
 (defun xk-ocaml-enable-format ()
-  (when (and (or xk-ocaml-opam (executable-find "ocamlformat")) buffer-file-name (not (file-remote-p buffer-file-name))
+  (when (and buffer-file-name (not (file-remote-p buffer-file-name))
              (string-match-p "\\.mli?\\'" buffer-file-name))
     (add-hook 'before-save-hook #'xk-ocaml-format-on-save 80 t)))
 

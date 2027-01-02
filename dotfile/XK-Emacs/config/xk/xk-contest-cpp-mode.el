@@ -5,15 +5,15 @@
 (require 'ansi-color)
 (require 'face-remap)
 (defgroup xk-contest-cpp nil "算法竞赛 C++。" :group 'languages)
-(defcustom xk-contest-cpp-compiler (or (getenv "XK_CXX") (xk-tool "g++-15" "g++" "clang++") "g++")
-  "编译器可执行文件；优先使用 XK_CXX 指定的编译器。" :type 'string)
+(defcustom xk-contest-cpp-compiler "/opt/homebrew/bin/g++-15"
+  "编译器可执行文件；此机器使用 Homebrew GCC。" :type 'string)
 (defcustom xk-contest-cpp-standard "c++23"
   "比赛使用的 C++ 标准，默认 C++23。" :type 'string)
 (defcustom xk-contest-cpp-build-directory
   (expand-file-name "xk-contest-build/" user-emacs-directory)
   "编译产物目录，不在源码目录生成可执行文件。" :type 'directory)
 
-(defcustom xk-contest-cpp-root (xk-cp-directory)
+(defcustom xk-contest-cpp-root (expand-file-name "~/Desktop/CP/")
   "模板项目目录。" :type 'directory)
 
 (defun xk-contest-cpp--setup-output ()
@@ -54,10 +54,10 @@
 
 (defun xk-contest-cpp--expand-command ()
   "调用 CP 项目现有展开脚本，不改写源代码。"
-  (let ((python (if (eq system-type 'windows-nt) (xk-tool "py" "python" "python3") (xk-tool "python3" "python")))
+  (let ((python (executable-find "python3"))
         (script (expand-file-name "scripts/expand_templates.py" xk-contest-cpp-root))
         (output (xk-contest-cpp--submit-file)))
-    (unless python (user-error "未找到 Python 3，请检查 PATH"))
+    (unless python (user-error "未找到 python3"))
     (unless (file-readable-p script) (user-error "找不到展开脚本：%s" script))
     (mapconcat #'shell-quote-argument
                (list python script (expand-file-name buffer-file-name)
@@ -94,7 +94,7 @@
     (let* ((source (file-truename buffer-file-name))
            (dir (expand-file-name (secure-hash 'sha256 source)
                                   xk-contest-cpp-build-directory))
-           (output (expand-file-name (concat (if debug "main-debug" "main") (if (eq system-type 'windows-nt) ".exe" "")) dir))
+           (output (expand-file-name (if debug "main-debug" "main") dir))
            (flags (append (list (concat "-std=" xk-contest-cpp-standard)
                                 "-Wall" "-Wextra" "-g" "-DDEBUG"
                                 "-I" (expand-file-name xk-contest-cpp-root)
@@ -186,7 +186,7 @@
 ;; 现有 c++-mode-hook 会自动调用 xk/eglot-ensure-if-installed。
 ;;;###autoload
 (add-to-list 'auto-mode-alist '("\\.cpp\\'" . xk-contest-cpp-mode))
-
+(provide 'xk-contest-cpp-mode)
  
 (defconst xk-contest-cpp-format-style "{BasedOnStyle: LLVM, IndentWidth: 2, TabWidth: 2, UseTab: Never, BreakBeforeBraces: Attach, SpaceBeforeParens: Never, ColumnLimit: 0, NamespaceIndentation: None, AllowShortFunctionsOnASingleLine: All, AllowShortIfStatementsOnASingleLine: WithoutElse, AllowShortLoopsOnASingleLine: true, SortIncludes: Never, ReflowComments: false, PointerAlignment: Left, ReferenceAlignment: Left, DerivePointerAlignment: false, ForEachMacros: [rep, rrep, REP, RREP, each]}")
 (defun xk-acm-space-increments ()
@@ -255,6 +255,10 @@
   (xk-acm--match-code "\\_<\\(true\\|false\\|nullptr\\)\\_>" limit))
 (defun xk-acm--number-matcher (limit)
   (xk-acm--match-code "\\_<[0-9][[:alnum:]_'.]*\\_>" limit))
+(defun xk-acm--type-matcher (limit)
+  (xk-acm--match-code
+   (regexp-opt '("ll" "ull" "u64" "i128" "u128" "ld" "mint" "size_t" "int64_t" "uint64_t") 'symbols) limit))
+
 (defvar-local xk-acm--bracket-overlays nil)
 (defun xk-acm--clear-brackets ()
   (mapc #'delete-overlay xk-acm--bracket-overlays)
@@ -338,8 +342,5 @@
               (cons :documentOnTypeFormattingProvider
                     (remq :documentOnTypeFormattingProvider
                           eglot-ignored-server-capabilities)))
-  (when (executable-find "clang-format")
-    (add-hook 'before-save-hook #'xk-contest-cpp-format 90 t)))
+  (add-hook 'before-save-hook #'xk-contest-cpp-format 90 t))
 (add-hook 'xk-contest-cpp-mode-hook #'xk-acm-save-format-setup)
-
-(provide 'xk-contest-cpp-mode)
